@@ -30,6 +30,7 @@ import { getLogger } from "loglevel"
 import type { StreamlitEndpoints } from "@streamlit/connection"
 import {
   isMobile,
+  isModifiedClick,
   NavigationContext,
   SidebarConfigContext,
 } from "@streamlit/lib"
@@ -294,6 +295,10 @@ const SidebarNav = ({
               if (isMobile()) {
                 collapseSidebar()
               }
+              return
+            }
+            if (isModifiedClick(e)) {
+              // Let the browser open the page in a new tab/window.
               return
             }
             e.preventDefault()

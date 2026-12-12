@@ -583,6 +583,26 @@ describe("SidebarNav", () => {
     expect(collapseSidebar).not.toHaveBeenCalled()
   })
 
+  it("does not call onPageChange on a ctrl-click (browser opens a new tab)", async () => {
+    const onPageChange = vi.fn()
+    const user = userEvent.setup()
+    const collapseSidebar = vi.fn()
+    renderSidebarNav(
+      { collapseSidebar },
+      {
+        navigationContext: { onPageChange },
+      }
+    )
+
+    const links = screen.getAllByTestId("stSidebarNavLink")
+    await user.keyboard("{Control>}")
+    await user.click(links[1])
+    await user.keyboard("{/Control}")
+
+    expect(onPageChange).not.toHaveBeenCalled()
+    expect(collapseSidebar).not.toHaveBeenCalled()
+  })
+
   it("collapses sidebar on page change when on mobile", async () => {
     const onPageChange = vi.fn()
     const user = userEvent.setup()

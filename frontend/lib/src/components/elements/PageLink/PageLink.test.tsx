@@ -127,6 +127,45 @@ describe("PageLink", () => {
     expect(mockOnPageChange).not.toHaveBeenCalled()
   })
 
+  it.each([
+    ["ctrl", "{Control>}", "{/Control}"],
+    ["cmd", "{Meta>}", "{/Meta}"],
+    ["shift", "{Shift>}", "{/Shift}"],
+  ])(
+    "does not trigger onPageChange on %s-click (browser opens a new tab)",
+    async (_name, keyDown, keyUp) => {
+      const user = userEvent.setup()
+      const props = getProps({ queryString: "foo=bar" })
+
+      renderWithContexts(<PageLink {...props} />, {
+        navigationContext: {
+          onPageChange: mockOnPageChange,
+        },
+      })
+
+      const pageNavLink = screen.getByTestId("stPageLink-NavLink")
+      await user.keyboard(keyDown)
+      await user.click(pageNavLink)
+      await user.keyboard(keyUp)
+      expect(mockOnPageChange).not.toHaveBeenCalled()
+    }
+  )
+
+  it("does not trigger onPageChange on middle click", async () => {
+    const user = userEvent.setup()
+    const props = getProps({ queryString: "foo=bar" })
+
+    renderWithContexts(<PageLink {...props} />, {
+      navigationContext: {
+        onPageChange: mockOnPageChange,
+      },
+    })
+
+    const pageNavLink = screen.getByTestId("stPageLink-NavLink")
+    await user.pointer({ keys: "[MouseMiddle]", target: pageNavLink })
+    expect(mockOnPageChange).not.toHaveBeenCalled()
+  })
+
   it("does not trigger onPageChange for external links", async () => {
     const user = userEvent.setup()
     const props = getProps({ page: "http://example.com", external: true })

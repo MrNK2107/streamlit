@@ -40,6 +40,7 @@ import type { StreamlitEndpoints } from "@streamlit/connection"
 import {
   convertRemToPx,
   Icon,
+  isModifiedClick,
   StreamlitMarkdown,
   useEmotionTheme,
   useFloatingOverlay,
@@ -402,6 +403,11 @@ const TopNavSection = ({
         return
       }
       if (isExternal) {
+        closeMenu()
+        return
+      }
+      if (isModifiedClick(e)) {
+        // Let the browser open the page in a new tab/window.
         closeMenu()
         return
       }

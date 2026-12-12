@@ -28,6 +28,7 @@ import {
 import StreamlitMarkdown from "~lib/components/shared/StreamlitMarkdown/StreamlitMarkdown"
 import { Placement } from "~lib/components/shared/Tooltip/Tooltip"
 import { useEmotionTheme } from "~lib/hooks/useEmotionTheme"
+import { isModifiedClick } from "~lib/util/modifiedClick"
 
 import {
   StyledNavLink,
@@ -85,12 +86,14 @@ function PageLink(props: Readonly<Props>): ReactElement {
       if (disabled) {
         e.preventDefault()
       }
-    } else {
+    } else if (disabled) {
       // MPA Page Link
       e.preventDefault()
-      if (!disabled) {
-        onPageChange(element.pageScriptHash, element.queryString)
-      }
+    } else if (!isModifiedClick(e)) {
+      // MPA Page Link: modified clicks keep native behavior so the
+      // browser opens the href in a new tab/window.
+      e.preventDefault()
+      onPageChange(element.pageScriptHash, element.queryString)
     }
   }
 

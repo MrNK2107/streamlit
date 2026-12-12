@@ -108,6 +108,21 @@ describe("TopNavSection", () => {
       expect(handlePageChange).toHaveBeenCalledWith("internal_hash")
     })
 
+    it("does not call handlePageChange on a ctrl-click (browser opens a new tab)", async () => {
+      const handlePageChange = vi.fn()
+      const user = userEvent.setup()
+      renderWithContexts(
+        <TopNavSection
+          {...getDefaultProps({ handlePageChange, sections: MIXED_SECTIONS })}
+        />
+      )
+      const popover = await openPopover(user)
+      await user.keyboard("{Control>}")
+      await user.click(within(popover).getByText("internal page"))
+      await user.keyboard("{/Control}")
+      expect(handlePageChange).not.toHaveBeenCalled()
+    })
+
     it("renders external link with correct href and target attributes", async () => {
       const user = userEvent.setup()
       renderWithContexts(

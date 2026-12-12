@@ -208,6 +208,7 @@ export { spacing } from "./theme/primitives/spacing"
 export { ensureError } from "./util/ErrorHandling"
 export { useIsOverflowing } from "./util/Hooks"
 export { isMobile } from "./util/isMobile"
+export { isModifiedClick } from "./util/modifiedClick"
 export { mark, measure } from "./util/performance/fns"
 export type {
   StPerformanceMark,
