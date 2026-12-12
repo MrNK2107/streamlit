@@ -2542,6 +2542,27 @@ export class App extends PureComponent<Props, State> {
           type: "SET_QUERY_PARAM",
           queryParams: queryString ? `?${queryString}` : "",
         })
+      } else if (
+        queryStringOverride &&
+        preserveQueryParams !== true &&
+        isHistoryNavigation !== true &&
+        normalizeQueryString(queryStringOverride) !==
+          normalizeQueryString(this.state.queryParams)
+      ) {
+        // Same-page navigation (e.g. st.page_link to the current page
+        // with query params): sync query-param state and the browser URL
+        // so the address bar reflects the new params, mirroring the
+        // page-change branch above.
+        this.setState({ queryParams: queryString })
+        this.hostCommunicationMgr.sendMessageToHost({
+          type: "SET_QUERY_PARAM",
+          queryParams: queryString ? `?${queryString}` : "",
+        })
+        const targetUrl =
+          document.location.pathname +
+          (queryString ? `?${queryString}` : "") +
+          document.location.hash
+        window.history.pushState({}, "", targetUrl)
       }
     } else if (currentPageScriptHash) {
       // The user didn't specify which page to run, which happens when they

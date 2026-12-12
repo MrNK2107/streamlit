@@ -2056,6 +2056,60 @@ describe("App", () => {
       ).toBe("fresh=newvalue")
     })
 
+    it("updates query params and URL for a same-page link click", async () => {
+      let appInstance: App | null = null
+      render(
+        <RootStyleProvider theme={getDefaultTheme()}>
+          <WindowDimensionsProvider>
+            <App
+              {...getProps()}
+              ref={instance => {
+                appInstance = instance
+              }}
+            />
+          </WindowDimensionsProvider>
+        </RootStyleProvider>
+      )
+      sendNewSession({
+        ...CURRENT_NEW_SESSION_JSON,
+        pageScriptHash: "top_hash",
+      })
+      sendForwardMessage("navigation", {
+        ...THIS_NAVIGATION_JSON,
+        pageScriptHash: "top_hash",
+      })
+
+      const connectionManager = getMockConnectionManager()
+      const hostCommunicationMgr = getStoredValue<HostCommunicationManager>(
+        HostCommunicationManager
+      )
+      // @ts-expect-error - sendMessage is not typed as a vitest mock
+      connectionManager.sendMessage.mockClear()
+      // @ts-expect-error - sendMessageToHost is not typed as a vitest mock
+      hostCommunicationMgr.sendMessageToHost.mockClear()
+      const pushStateSpy = vi.spyOn(window.history, "pushState")
+
+      // Simulate a st.page_link click for the current page with new
+      // query params (see https://github.com/streamlit/streamlit/issues/18316).
+      act(() => {
+        appInstance?.onPageChange("top_hash", "page=a")
+      })
+
+      await waitFor(() => {
+        expect(connectionManager.sendMessage).toHaveBeenCalledTimes(1)
+      })
+      expect(
+        // @ts-expect-error - sendMessage is not typed as a vitest mock
+        connectionManager.sendMessage.mock.calls[0][0].rerunScript.queryString
+      ).toBe("page=a")
+      expect(hostCommunicationMgr.sendMessageToHost).toHaveBeenCalledWith({
+        type: "SET_QUERY_PARAM",
+        queryParams: "?page=a",
+      })
+      expect(pushStateSpy).toHaveBeenCalledWith({}, "", "/?page=a")
+      pushStateSpy.mockRestore()
+    })
+
     it("reruns same-page history before navigation metadata arrives", async () => {
       renderApp(getProps())
 
